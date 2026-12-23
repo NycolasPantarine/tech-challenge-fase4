@@ -39,3 +39,6 @@ Thumbs.db
 # em /reports/ a partir do Bloco 3.
 /mlruns/
 /logs/
+
+# Lotes invalidos de teste e quarentena (reproduziveis por scripts/run_contract_demo.py)
+/data/quarantine/

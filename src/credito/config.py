@@ -71,3 +71,27 @@ VALID_FRAC_OF_REFERENCE = 0.20  # parte da referencia usada para validar/escolhe
 REFERENCE_NAME = "reference"
 PRODUCTION_CLEAN_NAME = "production_clean"
 PRODUCTION_DRIFT_NAME = "production_drift_source"
+
+# --- Contrato de dados (Bloco 2) ------------------------------------------------------------
+CONTRACT_VERSION = "1.0.0"
+QUARANTINE_DIR = ROOT_DIR / "data" / "quarantine"
+VALIDATION_REPORTS_DIR = REPORTS_DIR / "validation"
+
+DOMAIN_SEX = (1, 2)
+DOMAIN_EDUCATION = (0, 1, 2, 3, 4, 5, 6)  # 0, 5 e 6 nao documentados, mas presentes na base
+DOMAIN_MARRIAGE = (0, 1, 2, 3)  # 0 nao documentado, mas presente na base
+DOMAIN_PAY_STATUS = tuple(range(-2, 9))  # -2..8 observados na base de referencia
+DOMAIN_TARGET = (0, 1)
+
+LIMIT_BAL_RANGE = (10_000, 1_000_000)  # observado na referencia: 10.000 a 1.000.000
+AGE_RANGE = (18, 100)  # regra de negocio (maioridade); referencia: 21 a 75
+BILL_AMT_WARN_RANGE = (-500_000, 2_000_000)  # referencia: -209.051 a 983.931 (so alerta)
+
+# Politica em camadas
+MAX_ROW_VIOLATION_RATE = 0.01  # acima disso, o lote inteiro e bloqueado
+# Categorias nao documentadas: referencia tem ~1,2% (EDUCATION 0/5/6) e ~0,2% (MARRIAGE 0).
+# Limite = cerca de 2,5x a taxa da referencia; acima disso o lote e bloqueado.
+UNDOCUMENTED_EDUCATION = (0, 5, 6)
+UNDOCUMENTED_MARRIAGE = (0,)
+MAX_UNDOCUMENTED_EDUCATION_SHARE = 0.03
+MAX_UNDOCUMENTED_MARRIAGE_SHARE = 0.005
