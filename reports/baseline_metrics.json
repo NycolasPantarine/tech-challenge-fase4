@@ -1,0 +1,65 @@
+{
+  "chosen_model": "xgboost",
+  "threshold_max_ks_on_validation": 0.22462432086467743,
+  "features": [
+    "LIMIT_BAL",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_1",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "sizes": {
+    "train": 16800,
+    "validation": 4200,
+    "test_production_clean": 4500
+  },
+  "validation": {
+    "logistic_regression": {
+      "roc_auc": 0.7312998497083842,
+      "ks": 0.3872426210831461,
+      "pr_auc": 0.5071194713539022,
+      "brier": 0.1439138827854101,
+      "threshold": 0.24145087406692173,
+      "precision": 0.4458700882117081,
+      "recall": 0.5984930032292788,
+      "positive_rate_pred": 0.2969047619047619
+    },
+    "xgboost": {
+      "roc_auc": 0.7851943836283167,
+      "ks": 0.4430190087466628,
+      "pr_auc": 0.5540075309273136,
+      "brier": 0.13422465324401855,
+      "threshold": 0.22462432086467743,
+      "precision": 0.47397476340694006,
+      "recall": 0.6469321851453176,
+      "positive_rate_pred": 0.3019047619047619
+    }
+  },
+  "test_production_clean": {
+    "roc_auc": 0.7770785453659166,
+    "ks": 0.42756292159800424,
+    "pr_auc": 0.5414031089637306,
+    "brier": 0.13647447526454926,
+    "threshold": 0.22462432086467743,
+    "precision": 0.4642049736247174,
+    "recall": 0.6190954773869347,
+    "positive_rate_pred": 0.29488888888888887
+  }
+}
