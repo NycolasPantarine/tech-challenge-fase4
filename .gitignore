@@ -27,8 +27,13 @@ Thumbs.db
 /material_curso/
 /FASE 4/
 
-# Dados brutos baixados (decisao sobre dados processados fica para o Bloco 1)
+# Dados: brutos (baixados por scripts/download_data.py) e processados (gerados por
+# scripts/prepare_data.py com semente fixa) sao reproduziveis, nao versionar.
 /data/raw/
+/data/processed/
+
+# Modelo treinado (pickle): gerado por scripts/train_baseline.py
+/models/
 
 # Saidas geradas localmente. Os relatorios de evidencia (HTML) serao versionados
 # em /reports/ a partir do Bloco 3.
