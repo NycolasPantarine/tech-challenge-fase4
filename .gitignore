@@ -31,6 +31,7 @@ Thumbs.db
 # scripts/prepare_data.py com semente fixa) sao reproduziveis, nao versionar.
 /data/raw/
 /data/processed/
+/data/simulated/
 
 # Modelo treinado (pickle): gerado por scripts/train_baseline.py
 /models/

@@ -3,3 +3,4 @@
 *.png binary
 *.joblib binary
 *.pkl binary
+reports/evidently/*.html -text

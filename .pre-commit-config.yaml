@@ -1,3 +1,6 @@
+# Os relatorios HTML do Evidently (~5 MB) sao artefatos gerados: nao reformatar nem barrar por tamanho.
+exclude: ^reports/evidently/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
