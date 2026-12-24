@@ -22,3 +22,10 @@ Registro das decisões e do motivo de cada uma. Atualizado ao fim de cada bloco.
 | 16 | Leitura do `.xls` com `python-calamine` | O pandas avisou que o motor `xlrd` será removido; resultado idêntico conferido por hash | 1 |
 | 17 | Dados e modelo gerados não são versionados; `download_data.py` confere SHA-256 | Reproduzíveis por script; evita versionar binário (pickle) e dados brutos | 1 |
 | 18 | Métricas de referência são as da máquina do autor (Windows) | O XGBoost varia levemente entre sistemas (AUC de teste 0,779 no Linux, 0,777 no Windows); os testes não fixam métricas exatas | 1 |
+| 19 | Pandera com `DataFrameSchema` montado por código, `strict` e sem coerção de tipos | Falhar de forma ruidosa quando um tipo muda; esquema derivado da configuração, sem repetir 25 colunas | 2 |
+| 20 | Política em camadas: estrutural e lote bloqueiam; linha vai para quarentena até 1% | Um erro isolado não deve derrubar o lote, mas taxa alta indica problema a montante. O 1% é julgamento de engenharia, ajustável | 2 |
+| 21 | Categorias não documentadas aceitas no domínio, com limite de proporção (3% e 0,5%) | Existem na base de treino (1,2% e 0,2%); rejeitá-las barraria a própria referência. O limite pega um aumento anormal | 2 |
+| 22 | Dois contratos: ingestão (sem `default`) e rotulado (com `default`) | O rótulo chega com atraso em produção; `default` em lote de ingestão é vazamento | 2 |
+| 23 | `AGE` válida de 18 a 100, mesmo com a referência indo de 21 a 75 | Regra de negócio (maioridade); faixa estreita barraria cliente legítimo | 2 |
+| 24 | Quarentena em `data/quarantine/` (fora do git); relatórios JSON e HTML versionados | Padrão dead letter das aulas; evidência versionada, dados não | 2 |
+| 25 | Sem regras de consistência entre campos inventadas | Não há relação determinística conhecida entre faturas e pagamentos nesta base; regra sem fundamento geraria falso bloqueio | 2 |

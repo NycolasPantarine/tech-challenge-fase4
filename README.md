@@ -25,20 +25,45 @@ _Pendente: resumo final da solução e dos resultados._
 
 | Requisito | Onde | Situação |
 |---|---|---|
-| Pipeline de validação de dados (data contracts) | _Bloco 2_ | Pendente |
+| Pipeline de validação de dados (data contracts) | `src/credito/contract.py`, `docs/contrato_dados.md` | Feito (Bloco 2) |
 | Scripts de simulação e detecção estatística de drift | _Bloco 3_ | Pendente |
 | Dashboards ou relatórios HTML comprovando o monitoramento | _Blocos 3 e 4_ | Pendente |
 | Governança consolidada no README | Seção 7 | Pendente |
 | Histórico de commits semântico | `git log` | Em andamento |
 | Referência separada de produção | `src/credito/data.py`, `scripts/prepare_data.py` | Feito (Bloco 1) |
-| Pelo menos 3 regras rígidas de qualidade | _Bloco 2_ | Pendente |
+| Pelo menos 3 regras rígidas de qualidade | `docs/contrato_dados.md` (9 regras + 2 alertas) | Feito (Bloco 2) |
 | Relatório estatístico de mudança de distribuição (PSI ou KS) | _Bloco 3_ | Pendente |
 | Plano de privacidade (LGPD) | Seção 7 | Pendente |
 | Vídeo STAR de até 5 minutos | Seção 9 | Pendente |
 
 ## 3. Validação de dados (25%)
 
-_Pendente (Bloco 2)._
+Contrato de dados em código (Pandera), com política de bloqueio em camadas. Especificação completa em [`docs/contrato_dados.md`](docs/contrato_dados.md).
+
+- **Estrutural** (coluna ausente, renomeada, extra, tipo errado): bloqueia o lote inteiro.
+- **Linha** (fora de domínio ou faixa, nulo, `ID` duplicado): a linha vai para quarentena; acima de 1% de linhas inválidas, bloqueia o lote inteiro.
+- **Lote** (proporção de categorias não documentadas): bloqueia se passar do limite.
+- **Alertas** (faixas amplas): registram no relatório e não bloqueiam.
+
+Nove cenários reproduzíveis provam o comportamento (`scripts/run_contract_demo.py`, relatório em `reports/validation/index.html`):
+
+| Cenário | Resultado |
+|---|---|
+| Lote limpo | Aprovado |
+| Coluna `LIMIT_BAL` renomeada | **Bloqueado** (estrutural) |
+| `AGE` passa a decimal | **Bloqueado** (estrutural) |
+| 200 nulos em `AGE` | **Bloqueado** (estrutural) |
+| Coluna `default` num lote de ingestão | **Bloqueado** (vazamento de rótulo) |
+| 8 linhas inválidas em 4.500 | Aprovado com quarentena |
+| 5% de linhas com `AGE` impossível | **Bloqueado** (taxa) |
+| 8% de `EDUCATION` = 5 (valor válido no domínio) | **Bloqueado** (categorias não documentadas) |
+| 10 faturas de 3 milhões | Aprovado, com alerta |
+
+Resultados da validação nos dados reais: as três bases (referência, produção limpa e produção a degradar) **passam** nos dois modos. O alerta A2 apontou um registro real suspeito (`ID` 12526, `LIMIT_BAL` = 327.680, que é 5 × 2^16); foi mantido e fica registrado como achado da fonte.
+
+**O contrato não detecta drift.** Uma população que muda dentro das faixas válidas passa limpa; isso é tratado na seção 4.
+
+**Como se sabe que os testes valem:** além dos testes automatizados (cenários, bordas, e as bases reais passando), foi feito teste de mutação: afrouxar a faixa de `AGE`, a taxa de linhas inválidas ou o limite de categorias derruba os testes.
 
 ## 4. Detecção de drift (25%)
 
@@ -66,6 +91,14 @@ Dados e modelo base (a partir do Bloco 1):
 poetry run python scripts/download_data.py   # baixa o zip da UCI e confere o SHA-256
 poetry run python scripts/prepare_data.py    # divide em referencia e producao (data/processed/)
 poetry run python scripts/train_baseline.py  # treina, escolhe o modelo e grava reports/baseline_metrics.json
+```
+
+Contrato de dados (Bloco 2):
+
+```powershell
+poetry run python scripts/run_contract_demo.py                  # 9 cenarios; gera reports/validation/
+poetry run python scripts/validate_batch.py caminho\lote.csv    # valida um lote (sai com codigo 1 se bloqueado)
+poetry run python scripts/validate_batch.py base.csv --labeled   # lote com a coluna default
 ```
 
 Os testes que usam o arquivo real da UCI são pulados automaticamente se `data/raw/` estiver vazio (é o caso do CI).
