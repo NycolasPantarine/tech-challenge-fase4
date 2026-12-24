@@ -1,0 +1,260 @@
+{
+  "scenario": "controle",
+  "description": "Producao sem alteracao (production_clean). Nenhum detector pode disparar.",
+  "n_rows": 4500,
+  "contract_status": "PASSED",
+  "contract_warnings": 0,
+  "drift": {
+    "n_features": 23,
+    "n_high": 0,
+    "n_moderate": 0,
+    "n_test_significant": 0,
+    "drifted_features": [],
+    "domain_auc": 0.5191,
+    "score_psi": 0.0041
+  },
+  "performance": {
+    "roc_auc": 0.7771,
+    "ks": 0.4276,
+    "pr_auc": 0.5414,
+    "brier": 0.1365,
+    "threshold": 0.2246,
+    "precision": 0.4642,
+    "recall": 0.6191,
+    "positive_rate_pred": 0.2949,
+    "auc_ci95": [
+      0.7607,
+      0.7925
+    ],
+    "default_rate": 0.2211,
+    "alert": false
+  },
+  "features": [
+    {
+      "feature": "LIMIT_BAL",
+      "psi": 0.001,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0089,
+      "p_value": 0.928,
+      "significant": false
+    },
+    {
+      "feature": "EDUCATION",
+      "psi": 0.0024,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.0178,
+      "p_value": 0.23,
+      "significant": false
+    },
+    {
+      "feature": "MARRIAGE",
+      "psi": 0.0004,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.0074,
+      "p_value": 0.706,
+      "significant": false
+    },
+    {
+      "feature": "AGE",
+      "psi": 0.0017,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0123,
+      "p_value": 0.623,
+      "significant": false
+    },
+    {
+      "feature": "PAY_1",
+      "psi": 0.0035,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0124,
+      "p_value": 0.611,
+      "significant": false
+    },
+    {
+      "feature": "PAY_2",
+      "psi": 0.0027,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0095,
+      "p_value": 0.891,
+      "significant": false
+    },
+    {
+      "feature": "PAY_3",
+      "psi": 0.0029,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0099,
+      "p_value": 0.854,
+      "significant": false
+    },
+    {
+      "feature": "PAY_4",
+      "psi": 0.0037,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0097,
+      "p_value": 0.871,
+      "significant": false
+    },
+    {
+      "feature": "PAY_5",
+      "psi": 0.0037,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0104,
+      "p_value": 0.812,
+      "significant": false
+    },
+    {
+      "feature": "PAY_6",
+      "psi": 0.0021,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0059,
+      "p_value": 1.0,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT1",
+      "psi": 0.0008,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0086,
+      "p_value": 0.946,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT2",
+      "psi": 0.0018,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0066,
+      "p_value": 0.997,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT3",
+      "psi": 0.0018,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.009,
+      "p_value": 0.924,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT4",
+      "psi": 0.0018,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0076,
+      "p_value": 0.981,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT5",
+      "psi": 0.0018,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0089,
+      "p_value": 0.928,
+      "significant": false
+    },
+    {
+      "feature": "BILL_AMT6",
+      "psi": 0.0015,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0102,
+      "p_value": 0.832,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT1",
+      "psi": 0.0018,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0153,
+      "p_value": 0.351,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT2",
+      "psi": 0.0015,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0133,
+      "p_value": 0.524,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT3",
+      "psi": 0.002,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0197,
+      "p_value": 0.111,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT4",
+      "psi": 0.002,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0213,
+      "p_value": 0.0689,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT5",
+      "psi": 0.0031,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0184,
+      "p_value": 0.159,
+      "significant": false
+    },
+    {
+      "feature": "PAY_AMT6",
+      "psi": 0.0006,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0097,
+      "p_value": 0.87,
+      "significant": false
+    },
+    {
+      "feature": "SEX",
+      "psi": 0.0,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.0022,
+      "p_value": 0.73,
+      "significant": false
+    }
+  ],
+  "expectations": [
+    {
+      "text": "nenhuma variavel com PSI >= 0,10",
+      "met": true
+    },
+    {
+      "text": "nenhum falso positivo nos testes (0 de 23)",
+      "met": true
+    },
+    {
+      "text": "classificador de dominio ~0,5 (< 0,55)",
+      "met": true
+    },
+    {
+      "text": "contrato PASSED",
+      "met": true
+    }
+  ],
+  "all_expectations_met": true
+}

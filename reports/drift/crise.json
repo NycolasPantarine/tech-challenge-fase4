@@ -1,0 +1,272 @@
+{
+  "scenario": "crise",
+  "description": "Combinado: covariate shift forte + concept drift (crise economica).",
+  "n_rows": 2500,
+  "contract_status": "PASSED",
+  "contract_warnings": 1,
+  "drift": {
+    "n_features": 23,
+    "n_high": 4,
+    "n_moderate": 7,
+    "n_test_significant": 21,
+    "drifted_features": [
+      "LIMIT_BAL",
+      "PAY_1",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6",
+      "BILL_AMT1",
+      "BILL_AMT2",
+      "BILL_AMT3",
+      "BILL_AMT4"
+    ],
+    "domain_auc": 0.66,
+    "score_psi": 0.1606
+  },
+  "performance": {
+    "roc_auc": 0.7078,
+    "ks": 0.3253,
+    "pr_auc": 0.4697,
+    "brier": 0.1822,
+    "threshold": 0.2246,
+    "precision": 0.411,
+    "recall": 0.6526,
+    "positive_rate_pred": 0.4224,
+    "auc_ci95": [
+      0.6853,
+      0.7314
+    ],
+    "default_rate": 0.266,
+    "alert": true
+  },
+  "features": [
+    {
+      "feature": "LIMIT_BAL",
+      "psi": 0.3556,
+      "level": "alto",
+      "test": "KS",
+      "effect_size": 0.244,
+      "p_value": 1.49e-117,
+      "significant": true
+    },
+    {
+      "feature": "EDUCATION",
+      "psi": 0.0429,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.062,
+      "p_value": 2.61e-17,
+      "significant": true
+    },
+    {
+      "feature": "MARRIAGE",
+      "psi": 0.0009,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.0093,
+      "p_value": 0.568,
+      "significant": false
+    },
+    {
+      "feature": "AGE",
+      "psi": 0.0248,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0581,
+      "p_value": 5.3e-07,
+      "significant": true
+    },
+    {
+      "feature": "PAY_1",
+      "psi": 0.5053,
+      "level": "alto",
+      "test": "KS",
+      "effect_size": 0.2039,
+      "p_value": 6.01e-82,
+      "significant": true
+    },
+    {
+      "feature": "PAY_2",
+      "psi": 0.4015,
+      "level": "alto",
+      "test": "KS",
+      "effect_size": 0.2326,
+      "p_value": 9.71e-107,
+      "significant": true
+    },
+    {
+      "feature": "PAY_3",
+      "psi": 0.2565,
+      "level": "alto",
+      "test": "KS",
+      "effect_size": 0.2003,
+      "p_value": 4.7e-79,
+      "significant": true
+    },
+    {
+      "feature": "PAY_4",
+      "psi": 0.193,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.1777,
+      "p_value": 3.42e-62,
+      "significant": true
+    },
+    {
+      "feature": "PAY_5",
+      "psi": 0.172,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.1695,
+      "p_value": 1.48e-56,
+      "significant": true
+    },
+    {
+      "feature": "PAY_6",
+      "psi": 0.1466,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.161,
+      "p_value": 4.4e-51,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT1",
+      "psi": 0.1657,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.156,
+      "p_value": 5.7e-48,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT2",
+      "psi": 0.1464,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.1553,
+      "p_value": 1.56e-47,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT3",
+      "psi": 0.1205,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.1414,
+      "p_value": 1.87e-39,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT4",
+      "psi": 0.1068,
+      "level": "moderado",
+      "test": "KS",
+      "effect_size": 0.1314,
+      "p_value": 4.15e-34,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT5",
+      "psi": 0.0918,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.1294,
+      "p_value": 4.71e-33,
+      "significant": true
+    },
+    {
+      "feature": "BILL_AMT6",
+      "psi": 0.0935,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.1316,
+      "p_value": 3.28e-34,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT1",
+      "psi": 0.0698,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0839,
+      "p_value": 3.92e-14,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT2",
+      "psi": 0.0592,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.076,
+      "p_value": 1.13e-11,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT3",
+      "psi": 0.0646,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.081,
+      "p_value": 3.45e-13,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT4",
+      "psi": 0.0645,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.072,
+      "p_value": 1.66e-10,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT5",
+      "psi": 0.0451,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0615,
+      "p_value": 8.75e-08,
+      "significant": true
+    },
+    {
+      "feature": "PAY_AMT6",
+      "psi": 0.0442,
+      "level": "estavel",
+      "test": "KS",
+      "effect_size": 0.0673,
+      "p_value": 3.08e-09,
+      "significant": true
+    },
+    {
+      "feature": "SEX",
+      "psi": 0.0013,
+      "level": "estavel",
+      "test": "qui-quadrado",
+      "effect_size": 0.0112,
+      "p_value": 0.0866,
+      "significant": false
+    }
+  ],
+  "expectations": [
+    {
+      "text": "pelo menos 2 variaveis com PSI alto",
+      "met": true
+    },
+    {
+      "text": "classificador de dominio >= 0,60",
+      "met": true
+    },
+    {
+      "text": "ALERTA de desempenho",
+      "met": true
+    },
+    {
+      "text": "contrato PASSED",
+      "met": true
+    }
+  ],
+  "all_expectations_met": true
+}
