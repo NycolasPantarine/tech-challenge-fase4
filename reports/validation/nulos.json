@@ -1,0 +1,35 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "BLOCKED",
+  "n_rows": 4500,
+  "n_rows_passed": 0,
+  "n_rows_quarantined": 4500,
+  "row_violation_rate": 0.044444,
+  "block_reasons": [
+    "violação estrutural (colunas, nomes ou tipos)"
+  ],
+  "violations": [
+    {
+      "layer": "linha",
+      "column": "AGE",
+      "rule": "not_nullable",
+      "count": 200,
+      "examples": [
+        "nan",
+        "nan",
+        "nan"
+      ]
+    },
+    {
+      "layer": "estrutural",
+      "column": "AGE",
+      "rule": "dtype('int64')",
+      "count": 1,
+      "examples": [
+        "tipo recebido: float64"
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,54 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "PASSED_WITH_QUARANTINE",
+  "n_rows": 4500,
+  "n_rows_passed": 4491,
+  "n_rows_quarantined": 9,
+  "row_violation_rate": 0.002,
+  "block_reasons": [],
+  "violations": [
+    {
+      "layer": "linha",
+      "column": "ID",
+      "rule": "field_uniqueness",
+      "count": 2,
+      "examples": [
+        "4",
+        "4"
+      ]
+    },
+    {
+      "layer": "linha",
+      "column": "EDUCATION",
+      "rule": "isin((0, 1, 2, 3, 4, 5, 6))",
+      "count": 2,
+      "examples": [
+        "99",
+        "99"
+      ]
+    },
+    {
+      "layer": "linha",
+      "column": "AGE",
+      "rule": "in_range(18, 100)",
+      "count": 3,
+      "examples": [
+        "5",
+        "5",
+        "5"
+      ]
+    },
+    {
+      "layer": "linha",
+      "column": "PAY_1",
+      "rule": "isin((-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8))",
+      "count": 2,
+      "examples": [
+        "15",
+        "15"
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,24 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "PASSED",
+  "n_rows": 4500,
+  "n_rows_passed": 4500,
+  "n_rows_quarantined": 0,
+  "row_violation_rate": 0.0,
+  "block_reasons": [],
+  "violations": [],
+  "warnings": [
+    {
+      "layer": "alerta",
+      "column": "BILL_AMT1",
+      "rule": "fora de [-500000, 2000000]",
+      "count": 10,
+      "examples": [
+        "3000000",
+        "3000000",
+        "3000000"
+      ]
+    }
+  ]
+}

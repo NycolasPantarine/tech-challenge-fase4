@@ -1,0 +1,26 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "BLOCKED",
+  "n_rows": 4500,
+  "n_rows_passed": 0,
+  "n_rows_quarantined": 4500,
+  "row_violation_rate": 0.05,
+  "block_reasons": [
+    "taxa de linhas inválidas 5.00% > 1.00%"
+  ],
+  "violations": [
+    {
+      "layer": "linha",
+      "column": "AGE",
+      "rule": "in_range(18, 100)",
+      "count": 225,
+      "examples": [
+        "250",
+        "250",
+        "250"
+      ]
+    }
+  ],
+  "warnings": []
+}

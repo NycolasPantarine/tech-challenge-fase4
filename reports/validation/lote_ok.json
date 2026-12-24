@@ -1,0 +1,12 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "PASSED",
+  "n_rows": 4500,
+  "n_rows_passed": 4500,
+  "n_rows_quarantined": 0,
+  "row_violation_rate": 0.0,
+  "block_reasons": [],
+  "violations": [],
+  "warnings": []
+}

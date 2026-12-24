@@ -1,0 +1,22 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "BLOCKED",
+  "n_rows": 4500,
+  "n_rows_passed": 0,
+  "n_rows_quarantined": 4500,
+  "row_violation_rate": 0.0,
+  "block_reasons": [
+    "lote: EDUCATION categorias não documentadas 8.78% > 3.00%"
+  ],
+  "violations": [
+    {
+      "layer": "lote",
+      "column": "EDUCATION",
+      "rule": "categorias não documentadas 8.78% > 3.00%",
+      "count": 395,
+      "examples": []
+    }
+  ],
+  "warnings": []
+}

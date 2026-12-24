@@ -1,0 +1,33 @@
+{
+  "contract_version": "1.0.0",
+  "mode": "ingestao",
+  "status": "BLOCKED",
+  "n_rows": 4500,
+  "n_rows_passed": 0,
+  "n_rows_quarantined": 4500,
+  "row_violation_rate": 0.0,
+  "block_reasons": [
+    "violação estrutural (colunas, nomes ou tipos)"
+  ],
+  "violations": [
+    {
+      "layer": "estrutural",
+      "column": null,
+      "rule": "coluna não prevista no contrato",
+      "count": 1,
+      "examples": [
+        "LIMIT"
+      ]
+    },
+    {
+      "layer": "estrutural",
+      "column": null,
+      "rule": "coluna obrigatória ausente",
+      "count": 1,
+      "examples": [
+        "LIMIT_BAL"
+      ]
+    }
+  ],
+  "warnings": []
+}
