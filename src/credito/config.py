@@ -95,3 +95,42 @@ UNDOCUMENTED_EDUCATION = (0, 5, 6)
 UNDOCUMENTED_MARRIAGE = (0,)
 MAX_UNDOCUMENTED_EDUCATION_SHARE = 0.03
 MAX_UNDOCUMENTED_MARRIAGE_SHARE = 0.005
+
+# --- Drift (Bloco 3) ------------------------------------------------------------------------
+DRIFT_REPORTS_DIR = REPORTS_DIR / "drift"
+SIMULATED_DIR = ROOT_DIR / "data" / "simulated"  # lotes simulados (regeneraveis; nao versionados)
+EVIDENTLY_REPORTS_DIR = REPORTS_DIR / "evidently"
+
+# Colunas monitoradas: as do modelo + SEX (a populacao tambem e monitorada, mesmo
+# que SEX nao entre no modelo)
+MONITORED_COLS = [*MODEL_FEATURES, *EXCLUDED_FROM_MODEL]
+NOMINAL_COLS = ["EDUCATION", "MARRIAGE", "SEX"]  # sem ordem: qui-quadrado em vez de KS
+DISCRETE_MAX_UNIQUE = 12  # ate isso de valores distintos na referencia: faixas = categorias
+
+# PSI (limiares das aulas D1 A02/A06/A07; a D3 A04 usa 0,20 em vez de 0,25)
+PSI_MODERATE = 0.10
+PSI_HIGH = 0.25
+PSI_EPSILON = 1e-4  # piso das proporcoes, evita log(0) sem inflar o resultado
+PSI_BINS = 10
+
+# KS e qui-quadrado: com milhares de linhas, p-valor sozinho acusa diferencas irrelevantes.
+# So marcamos como significativo com p < alfa/n_testes (Bonferroni) E tamanho de efeito minimo.
+TEST_ALPHA = 0.05
+MIN_EFFECT_SIZE = 0.05  # D do KS ou V de Cramer
+
+# Classificador de dominio (drift multivariado): AUC ~0,5 = sem drift
+DOMAIN_AUC_MODERATE = 0.60
+DOMAIN_CV_FOLDS = 5
+
+# Desempenho (precisa de rotulos, que em producao chegam com atraso)
+AUC_DROP_ALERT = 0.03  # queda de AUC em relacao ao controle
+BOOTSTRAP_ROUNDS = 500
+BOOTSTRAP_ALPHA = 0.05
+
+# Parametros da simulacao (calibrados empiricamente; ver docs/simulacao_drift.md)
+SIM_SOURCE_ROWS = 2500  # linhas selecionadas na reamostragem ponderada
+TILT_STRENGTH_MILD = 0.4
+TILT_STRENGTH_STRONG = 1.2
+CONCEPT_P_FORGIVE = 0.25
+CONCEPT_P_SHOCK = 0.05
+UNIT_ERROR_DIVISOR = 100
