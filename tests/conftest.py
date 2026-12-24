@@ -20,12 +20,12 @@ def make_synthetic_raw(n: int = 2000, seed: int = 0) -> pd.DataFrame:
     y = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)
     data = {
         "ID": np.arange(1, n + 1),
-        "LIMIT_BAL": rng.integers(10_000, 500_000, size=n),
+        "LIMIT_BAL": rng.integers(10, 500, size=n) * 1000,
         "SEX": rng.choice([1, 2], size=n),
         "EDUCATION": rng.choice(
-            [0, 1, 2, 3, 4, 5, 6], size=n, p=[0.01, 0.35, 0.45, 0.15, 0.02, 0.01, 0.01]
+            [0, 1, 2, 3, 4, 5, 6], size=n, p=[0.002, 0.35, 0.45, 0.19, 0.005, 0.002, 0.001]
         ),
-        "MARRIAGE": rng.choice([0, 1, 2, 3], size=n, p=[0.02, 0.45, 0.5, 0.03]),
+        "MARRIAGE": rng.choice([0, 1, 2, 3], size=n, p=[0.001, 0.45, 0.52, 0.029]),
         "AGE": rng.integers(21, 70, size=n),
     }
     for i, name in enumerate(["PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"]):
