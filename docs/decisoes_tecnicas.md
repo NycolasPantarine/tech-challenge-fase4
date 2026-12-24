@@ -29,3 +29,14 @@ Registro das decisões e do motivo de cada uma. Atualizado ao fim de cada bloco.
 | 23 | `AGE` válida de 18 a 100, mesmo com a referência indo de 21 a 75 | Regra de negócio (maioridade); faixa estreita barraria cliente legítimo | 2 |
 | 24 | Quarentena em `data/quarantine/` (fora do git); relatórios JSON e HTML versionados | Padrão dead letter das aulas; evidência versionada, dados não | 2 |
 | 25 | Sem regras de consistência entre campos inventadas | Não há relação determinística conhecida entre faturas e pagamentos nesta base; regra sem fundamento geraria falso bloqueio | 2 |
+| 26 | `pandas` travado em `>=2.3,<3` | O Evidently 0.7.23 não importa com pandas 3.1 (`ImportError: infer_dtype_from_object`); com pandas 2.3.3 os dados processados saem idênticos (hash conferido) | 3 |
+| 27 | Evidently pela API 0.7 (`from evidently import Report`, `evidently.presets`) | Os exemplos das aulas usam `evidently.metric_preset`, que não existe nesta versão; o conceito é o mesmo, só muda o import | 3 |
+| 28 | PSI: 0,10 moderado e 0,25 alto | As aulas citam 0,25 como alto, e um exemplo usa 0,2; adotado 0,25 (convenção mais citada), documentado | 3 |
+| 29 | PSI discreto por valor (incluindo valor novo) e contínuo por decis da referência, piso 1e-4 | Categoria nova na produção precisa elevar o PSI; piso evita log de zero | 3 |
+| 30 | KS e qui-quadrado com Bonferroni (0,05/23) e efeito mínimo 0,05 | Com n grande qualquer diferença tem p pequeno; sem as duas travas haveria falso alarme (cada trava tem um teste que falha se removida) | 3 |
+| 31 | Covariate shift por reamostragem ponderada sem reposição, sem editar valores | Mantém linhas e rótulos reais, então P(y\|X) fica intacto; editar valores criaria queda de AUC artificial | 3 |
+| 32 | Concept drift simulado (regra explícita, 0,25 e 0,05) e declarado como tal | O dataset não tem datas; 0,45 e 0,10 derrubavam o AUC a 0,61, irreal | 3 |
+| 33 | Alerta de desempenho: queda de AUC > 0,03 e abaixo do IC95 do controle (bootstrap 500) | Evita alarme por ruído amostral; o 0,03 é julgamento de engenharia, ajustável | 3 |
+| 34 | Expectativas dos cenários declaradas em código antes de rodar; script e testes falham se divergirem | O detector é confrontado com hipóteses, não ajustado até dar certo | 3 |
+| 35 | Classificador de domínio (HistGradientBoosting, 5 dobras) como detector multivariado | Pega mudança conjunta que PSI e KS por coluna não veem (ruído de fundo medido: 0,52) | 3 |
+| 36 | Relatórios Evidently de 3 cenários versionados (~5 MB cada); hooks de pre-commit ignoram `reports/evidently/` e `.gitattributes` os marca `-text` | O enunciado pede relatórios HTML no repositório; o limite de 2 MB do hook e a correção de fim de linha alterariam ou barrariam os arquivos | 3 |

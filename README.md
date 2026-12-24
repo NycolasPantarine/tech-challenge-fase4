@@ -26,13 +26,13 @@ _Pendente: resumo final da solução e dos resultados._
 | Requisito | Onde | Situação |
 |---|---|---|
 | Pipeline de validação de dados (data contracts) | `src/credito/contract.py`, `docs/contrato_dados.md` | Feito (Bloco 2) |
-| Scripts de simulação e detecção estatística de drift | _Bloco 3_ | Pendente |
-| Dashboards ou relatórios HTML comprovando o monitoramento | _Blocos 3 e 4_ | Pendente |
+| Scripts de simulação e detecção estatística de drift | `scripts/run_drift_simulation.py`, `src/credito/{drift,simulation,performance}.py` | Feito (Bloco 3) |
+| Dashboards ou relatórios HTML comprovando o monitoramento | `reports/drift/index.html`, `reports/evidently/*.html` (Bloco 3); painel de operação no Bloco 4 | Parcial |
 | Governança consolidada no README | Seção 7 | Pendente |
 | Histórico de commits semântico | `git log` | Em andamento |
 | Referência separada de produção | `src/credito/data.py`, `scripts/prepare_data.py` | Feito (Bloco 1) |
 | Pelo menos 3 regras rígidas de qualidade | `docs/contrato_dados.md` (9 regras + 2 alertas) | Feito (Bloco 2) |
-| Relatório estatístico de mudança de distribuição (PSI ou KS) | _Bloco 3_ | Pendente |
+| Relatório estatístico de mudança de distribuição (PSI ou KS) | `reports/drift/*.json` e `docs/simulacao_drift.md` | Feito (Bloco 3) |
 | Plano de privacidade (LGPD) | Seção 7 | Pendente |
 | Vídeo STAR de até 5 minutos | Seção 9 | Pendente |
 
@@ -67,7 +67,36 @@ Resultados da validação nos dados reais: as três bases (referência, produç�
 
 ## 4. Detecção de drift (25%)
 
-_Pendente (Bloco 3)._
+Especificação completa, com a lógica de cada detector e as limitações: [`docs/simulacao_drift.md`](docs/simulacao_drift.md).
+
+**O que foi feito.** Seis cenários sobre dados nunca vistos no treino, cada um com o resultado esperado
+**declarado em código antes de rodar**. O script falha se a realidade divergir. Os detectores são PSI e
+KS/qui-quadrado por variável (com correção de Bonferroni e efeito mínimo), um classificador de
+domínio (mudança multivariada), o PSI do score do modelo (sinal sem rótulo) e o AUC com IC95 por
+bootstrap (único que enxerga concept drift). O Evidently gera os relatórios HTML de três cenários.
+
+| Cenário | Variáveis com PSI alto / moderado | Domínio (AUC) | AUC do modelo | Alerta de desempenho |
+|---|---|---|---|---|
+| `controle` (sem alteração) | 0 / 0 | 0,52 | 0,777 | não |
+| `covariate_leve` | 0 / 3 | 0,58 | 0,791 | não |
+| `covariate_forte` | 4 / 9 | 0,65 | 0,791 | **não** |
+| `conceito` (simulado) | 0 / 0 | 0,49 | 0,685 | **sim** |
+| `unidade_errada` (passa no contrato) | 6 / 0 | 0,999 | 0,767 | não |
+| `crise` (forte + conceito) | 4 / 7 | 0,66 | 0,708 | sim |
+
+Valores medidos na máquina do autor (Windows); o AUC varia na terceira casa entre sistemas.
+
+**Duas conclusões que contrariam a intuição, ambas medidas e testadas:**
+drift detectado **não** implica queda de desempenho (`covariate_forte`), e concept drift é
+**invisível** aos testes de distribuição (`conceito`: tudo no ruído de fundo, só o AUC alerta).
+Por isso o monitoramento combina os dois tipos de sinal.
+
+**Limitações assumidas.** O dataset não tem datas, então o concept drift é **simulado** por regra
+explícita (`docs/simulacao_drift.md`), não observado. Os números do Evidently diferem dos do projeto
+(métodos e limiares próprios), mas as conclusões coincidem.
+
+Evidências: `reports/drift/index.html` (6 cenários, expectativas e resultado), `reports/drift/*.json`
+e `reports/evidently/{covariate_forte,conceito,crise}.html`.
 
 ## 5. Observabilidade e logs (20%)
 
@@ -101,6 +130,13 @@ poetry run python scripts/validate_batch.py caminho\lote.csv    # valida um lote
 poetry run python scripts/validate_batch.py base.csv --labeled   # lote com a coluna default
 ```
 
+Drift (Bloco 3):
+
+```powershell
+poetry run python scripts/run_drift_simulation.py   # 6 cenarios; confere as expectativas; reports/drift/
+poetry run python scripts/run_evidently_reports.py  # 3 relatorios HTML em reports/evidently/ (~5 MB cada)
+```
+
 Os testes que usam o arquivo real da UCI são pulados automaticamente se `data/raw/` estiver vazio (é o caso do CI).
 
 O projeto deve ficar fora do OneDrive (por exemplo, `C:\dev\tech-challenge-fase4`). Caminhos com acento quebram a criação do `.venv` no Windows.
@@ -111,13 +147,15 @@ _Pendente (Bloco 5): dados pessoais, base legal, retenção, viés e análise ca
 
 ## 8. Limitações
 
-Registradas até o Bloco 1 (a lista será completada):
+Registradas até o Bloco 3 (a lista será completada):
 
-- **Sem ordem temporal:** o dataset não traz data, então a divisão é aleatória e não um corte por período. Drift e concept drift serão **simulados** (Bloco 3), não observados.
+- **Sem ordem temporal:** o dataset não traz data, então a divisão é aleatória e não um corte por período. Drift e concept drift são **simulados** (Bloco 3), não observados.
 - **Contexto antigo e específico:** dados de um banco de Taiwan de 2005. Não representam o mercado brasileiro atual.
 - **Sem renda:** `LIMIT_BAL` é o limite de crédito, não a renda do cliente.
 - **Qualidade da fonte:** há categorias não documentadas (`EDUCATION` 0, 5 e 6; `MARRIAGE` 0; `PAY_*` com -2 e 0). Elas são agrupadas em "outros" na limpeza (`src/credito/preprocess.py`).
 - **Proxies do atributo protegido:** retirar `SEX` do modelo não elimina o risco de viés indireto (por exemplo via `MARRIAGE`, `EDUCATION`, `AGE`). A auditoria fica para o Bloco 5.
+- **Pandas travado abaixo de 3:** o Evidently 0.7.23 não importa com pandas 3 (ver `docs/decisoes_tecnicas.md`, item 26).
+- **XGBoost entre sistemas:** os números do modelo e do PSI do score variam na terceira casa entre Windows e Linux; as expectativas dos cenários têm folga para isso.
 
 ## 9. Vídeo STAR (15%)
 
