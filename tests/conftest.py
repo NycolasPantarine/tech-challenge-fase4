@@ -48,3 +48,29 @@ def clean_frame(raw_frame: pd.DataFrame) -> pd.DataFrame:
     from credito.data import standardize_raw_frame
 
     return standardize_raw_frame(raw_frame)
+
+
+@pytest.fixture
+def other_clean_frame() -> pd.DataFrame:
+    """Outra amostra da MESMA distribuicao sintetica (semente diferente): sem drift real."""
+    from credito.data import standardize_raw_frame
+
+    return standardize_raw_frame(make_synthetic_raw(n=2000, seed=99))
+
+
+@pytest.fixture
+def source_frame() -> pd.DataFrame:
+    from credito.data import standardize_raw_frame
+
+    return standardize_raw_frame(make_synthetic_raw(n=4000, seed=7))
+
+
+@pytest.fixture
+def clean_frame_factory():
+    """Devolve f(n, seed) -> DataFrame padronizado da mesma distribuicao sintetica."""
+    from credito.data import standardize_raw_frame
+
+    def make(n: int, seed: int) -> pd.DataFrame:
+        return standardize_raw_frame(make_synthetic_raw(n=n, seed=seed))
+
+    return make
