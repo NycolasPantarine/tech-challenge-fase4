@@ -337,7 +337,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "credito_drift_features{level=\"high\"}",
+          "expr": "credito_drift_features{level=\"alto\"}",
           "legendFormat": "",
           "refId": "A"
         }
@@ -386,7 +386,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (endpoint, status) (rate(credito_requests_total[1m]))",
+          "expr": "sum by (endpoint, status) (rate(credito_requests_total{endpoint!~\"/health|/metrics\"}[1m]))",
           "legendFormat": "{{endpoint}} {{status}}",
           "refId": "A"
         }
@@ -410,7 +410,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "Só tráfego de negócio: /health (healthcheck) e /metrics (coleta) ficam de fora."
     },
     {
       "id": 8,
@@ -432,7 +433,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(credito_request_latency_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(credito_request_latency_seconds_bucket{endpoint!~\"/health|/metrics\"}[5m])))",
           "legendFormat": "{{endpoint}}",
           "refId": "A"
         }
@@ -456,7 +457,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "Sem /health e /metrics. Maior bucket do histograma: 60 s."
     },
     {
       "id": 9,

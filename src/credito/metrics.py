@@ -8,7 +8,7 @@ from credito import config
 from credito.contract import Status
 from credito.monitor import MonitorResult
 
-_LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
+_LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 15.0, 30.0, 60.0)
 _SCORE_BUCKETS = tuple(round(i / 20, 2) for i in range(1, 21))
 ROW_OUTCOMES = ("scored", "quarantined", "rejected")
 
