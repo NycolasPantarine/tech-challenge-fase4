@@ -1,0 +1,13 @@
+# Os limiares NAO ficam aqui: vivem em credito.alerts (testados em Python, decisao 40).
+# O Prometheus apenas reage ao gauge credito_alert_active, que ja carrega a logica
+# (janela minima, histerese). Por isso `for: 0m`: um atraso extra nao traria seguranca.
+groups:
+  - name: credito
+    rules:
+      - alert: CreditoAlerta
+        expr: credito_alert_active == 1
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alerta {{ $labels.rule }} ativo no monitor de credito"
