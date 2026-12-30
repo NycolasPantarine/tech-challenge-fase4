@@ -1,4 +1,4 @@
-# Observabilidade (Bloco 4, partes 4a e 4b)
+# Observabilidade (Bloco 4, partes 4a, 4b e 4c)
 
 Implementação: `src/credito/{observability,metrics,alerts,monitor}.py`. Limiares em `src/credito/config.py`.
 Esta parte não depende de Docker nem da API; a API (4b) e a pilha Prometheus + Grafana (4c) consomem estes módulos.
@@ -110,6 +110,47 @@ pedaços de 1.000 linhas (sem `default`), depois os rótulos, e confere os alert
 código 1 se algum divergir. O cenário `bloqueado` (300 linhas com `AGE=5`) roda por último: lote
 bloqueado não entra na janela, então os alertas anteriores permanecem e só `lote_bloqueado` é acrescentado.
 Os alertas da API reproduzem a tabela acima, agora ponta a ponta (HTTP, JSON, contrato, modelo, monitor).
+
+## Stack em containers (parte 4c)
+
+Três serviços em `docker-compose.yml` (projeto `credito-monitor`), todos publicados só em `127.0.0.1`:
+
+| Serviço | Imagem | Porta | Memória |
+|---|---|---|---|
+| `api` | `credito-api:local` (build do `Dockerfile`, base `python:3.12-slim-bookworm`) | 8000 | 512 MB |
+| `prometheus` | `prom/prometheus:v3.13.3` | 9090 | 256 MB |
+| `grafana` | `grafana/grafana:13.3.2` | 3000 | 384 MB |
+
+Imagem da API: build em dois estágios, só dependências de produção (`poetry install --only main`, sem
+Evidently nem ferramentas de desenvolvimento), usuário sem privilégios (uid 10001), sistema de arquivos
+somente leitura e `cap_drop: ALL`. Modelo e `data/processed` **não entram na imagem**: são montados
+somente leitura (o modelo é treinado localmente e os dados são reproduzíveis por script).
+
+Prometheus coleta `api:8000` a cada 15 s. A única regra (`CreditoAlerta`) é `credito_alert_active == 1`
+com `for: 0m`: os limiares e a histerese ficam em `credito.alerts` (decisão 40), e um `for:` extra só
+atrasaria o alerta. O destino do alerta é o próprio Prometheus (série `ALERTS`), o log estruturado
+(`alert_changed`) e o painel; não há e-mail nem Slack (escopo aceito).
+
+Grafana: datasource e dashboard `credito-monitor` provisionados por arquivo (`observability/grafana`),
+sem configuração manual. A senha do administrador vem de `GRAFANA_ADMIN_PASSWORD` no `.env` (não
+versionado; modelo em `.env.example`); o Compose se recusa a subir sem ela. O dashboard mostra o estado dos
+3 alertas, janela e rótulos, requisições, latência p95, PSI por variável, drift do score, AUC e queda de
+AUC, lotes por resultado do contrato e linhas por destino.
+
+### Como subir e verificar
+
+```powershell
+Copy-Item .env.example .env          # depois edite a senha em .env
+poetry run python scripts/prepare_data.py ; poetry run python scripts/train_baseline.py   # se faltar modelo ou dados
+poetry run python scripts/run_drift_simulation.py                                        # gera data/simulated
+docker compose up -d --build
+poetry run python scripts/check_stack.py                                   # alvos, regra, Grafana
+poetry run python scripts/replay_production.py                             # trafego dos 7 cenarios
+poetry run python scripts/check_stack.py --expect-alerts drift_alto,queda_auc,lote_bloqueado
+docker compose down                                                        # (-v apaga os volumes)
+```
+
+A CI também constrói a imagem e valida o Compose (job `imagem`), o que não depende dos dados locais.
 
 ## Limitações
 

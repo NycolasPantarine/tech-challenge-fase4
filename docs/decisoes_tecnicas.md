@@ -53,3 +53,10 @@ Registro das decisões e do motivo de cada uma. Atualizado ao fim de cada bloco.
 | 47 | Contadores de lotes e linhas criados em 0 na subida | Série ausente quebra `rate()` e painéis até o primeiro evento | 4 |
 | 48 | Replay e testes enviam lotes de 1.000 linhas; regra de 0,5% de categorias não documentadas mantida | Com 500 linhas, 3 casos (0,6%) bloqueiam dados limpos; a regra é taxa e oscila em lote pequeno. Limitação documentada, limite intacto | 4 |
 | 49 | Replay compara `lote_bloqueado` com o estado anterior, não com conjunto fixo | Lote bloqueado não entra na janela, então drift e queda de AUC anteriores permanecem ativos | 4 |
+| 50 | Imagens fixadas: `prom/prometheus:v3.13.3`, `grafana/grafana:13.3.2`, `python:3.12-slim-bookworm` (existência confirmada com `docker manifest inspect`) | `latest` quebra a reprodutibilidade; fixar torna o ambiente do vídeo e do avaliador idêntico | 4 |
+| 51 | Imagem da API em dois estágios, usuário não-root, rootfs somente leitura, `cap_drop: ALL`, sem modelo nem dados dentro da imagem | Menor superfície de ataque e imagem menor; dados e modelo (reproduzíveis) montados somente leitura | 4 |
+| 52 | Regra do Prometheus só em `credito_alert_active == 1`, `for: 0m`; sem Alertmanager | Limiar e histerese já estão em Python (decisão 40); notificação externa fora do escopo | 4 |
+| 53 | Grafana provisionado por arquivo; senha via `.env` (ignorado) e obrigatória no Compose | Reprodutível sem cliques e sem segredo no repositório | 4 |
+| 54 | Avaliação periódica do monitor a cada 60 s na API em container | O painel precisa de drift e AUC atualizados sem alguém chamar `/monitor/evaluate` | 4 |
+| 55 | Testes de configuração sem Docker (versões fixas, portas só em loopback, limites, usuário, `.dockerignore`, métricas do dashboard existentes) e job `imagem` na CI | A segurança do stack é testada a cada commit; o build real é validado na CI e na máquina do autor | 4 |
+| 56 | `apt` do Dockerfile aponta para `https://deb.debian.org` | No primeiro build na máquina do autor a porta 80 foi recusada (HTTPS funcionou); HTTPS funciona em qualquer rede | 4 |
