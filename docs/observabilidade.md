@@ -150,6 +150,10 @@ poetry run python scripts/check_stack.py --expect-alerts drift_alto,queda_auc,lo
 docker compose down                                                        # (-v apaga os volumes)
 ```
 
+Depois de editar o dashboard ou a regra, rode `docker compose restart grafana` (ou `prometheus`): em
+Docker Desktop no Windows a mudança em arquivo montado nem sempre chega ao container, e foi assim que o
+Grafana serviu um dashboard antigo. O `check_stack.py` compara as consultas servidas com as do arquivo versionado e avisa.
+
 A CI também constrói a imagem e valida o Compose (job `imagem`), o que não depende dos dados locais.
 
 ## Limitações

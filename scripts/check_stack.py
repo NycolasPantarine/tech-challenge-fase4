@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RULE_NAME = "CreditoAlerta"
 DASHBOARD_UID = "credito-monitor"
+DASHBOARD_FILE = ROOT / "observability" / "grafana" / "dashboards" / "credito.json"
 
 
 def parse_env_text(text: str) -> dict[str, str]:
@@ -34,6 +35,20 @@ def parse_env_text(text: str) -> dict[str, str]:
         key, _, value = line.partition("=")
         values[key.strip()] = value.strip().strip("\"'")
     return values
+
+
+def dashboard_signature(dashboard: dict) -> dict[str, tuple[str, ...]]:
+    """Painel (titulo) -> consultas. E o que importa para saber se dois dashboards sao o mesmo."""
+    return {
+        panel["title"]: tuple(t["expr"] for t in panel.get("targets", []))
+        for panel in dashboard.get("panels", [])
+    }
+
+
+def diff_dashboards(served: dict, versioned: dict) -> list[str]:
+    """Titulos dos paineis que diferem entre o dashboard servido e o do repositorio."""
+    a, b = dashboard_signature(served), dashboard_signature(versioned)
+    return sorted(title for title in a.keys() | b.keys() if a.get(title) != b.get(title))
 
 
 def compare_alerts(firing: set[str], expected: set[str]) -> tuple[bool, str]:
@@ -119,6 +134,14 @@ def main() -> int:
         uids = [i["uid"] for i in items]
         return DASHBOARD_UID in uids, f"dashboards: {uids or '-'}"
 
+    def grafana_dashboard_in_sync() -> tuple[bool, str]:
+        served = _get_json(f"{args.grafana}/api/dashboards/uid/{DASHBOARD_UID}", auth)["dashboard"]
+        versioned = json.loads(DASHBOARD_FILE.read_text(encoding="utf-8"))
+        different = diff_dashboards(served, versioned)
+        if not different:
+            return True, "consultas iguais as do arquivo versionado"
+        return False, f"paineis diferentes: {different}. Rode: docker compose restart grafana"
+
     checks: list[tuple[str, Callable[[], tuple[bool, str]]]] = [
         ("API saudavel", api_health),
         ("Prometheus coleta a API (alvo up)", target_up),
@@ -130,6 +153,7 @@ def main() -> int:
         checks += [
             ("Grafana: datasource provisionado", grafana_datasource),
             ("Grafana: dashboard provisionado", grafana_dashboard),
+            ("Grafana: dashboard servido = arquivo do repositorio", grafana_dashboard_in_sync),
         ]
     else:
         print("[PULADO] checagens autenticadas do Grafana: defina GRAFANA_ADMIN_PASSWORD ou .env")

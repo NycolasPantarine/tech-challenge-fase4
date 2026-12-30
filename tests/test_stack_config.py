@@ -135,3 +135,38 @@ def test_check_stack_helpers():
     assert check.compare_alerts({"a", "b"}, {"a", "b"})[0] is True
     ok, detail = check.compare_alerts({"a", "c"}, {"a", "b"})
     assert not ok and "b" in detail and "c" in detail
+
+
+def test_label_values_used_in_the_dashboard_are_the_ones_the_code_publishes():
+    """Pega o erro `level="high"` (o codigo publica `alto`): nome certo, valor de rotulo errado."""
+    metrics = Metrics()
+    published_levels = {"alto", "moderado", "estavel"}
+    assert published_levels == {
+        s.labels["level"]
+        for f in _publish_all_levels(metrics)
+        for s in f.samples
+        if s.name == "credito_drift_features"
+    }
+    exprs = " ".join(t["expr"] for p in DASHBOARD["panels"] for t in p["targets"])
+    used = set(re.findall(r'credito_drift_features\{level="([a-z]+)"\}', exprs))
+    assert used and used <= published_levels, f"niveis inexistentes no dashboard: {used}"
+
+
+def _publish_all_levels(metrics: Metrics):
+    from credito.monitor import MonitorResult  # noqa: F401 (documenta o contrato publicado)
+
+    for level in ("alto", "moderado", "estavel"):
+        metrics.psi_features.labels(level=level).set(1)
+    return metrics.registry.collect()
+
+
+def test_check_stack_detects_a_stale_dashboard_in_grafana():
+    """Caso real: Grafana serviu o dashboard antigo (level="high") apos corrigir o arquivo."""
+    check = _load_script("check_stack")
+    stale = json.loads(json.dumps(DASHBOARD))
+    for panel in stale["panels"]:
+        for target in panel["targets"]:
+            target["expr"] = target["expr"].replace('level="alto"', 'level="high"')
+    assert check.diff_dashboards(DASHBOARD, DASHBOARD) == []
+    assert check.diff_dashboards(stale, DASHBOARD) == ["Variáveis com PSI alto"]
+    assert check.DASHBOARD_FILE.exists()
