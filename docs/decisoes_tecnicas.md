@@ -47,3 +47,9 @@ Registro das decisões e do motivo de cada uma. Atualizado ao fim de cada bloco.
 | 41 | Janela do monitor de 2.000 linhas, mínimo de 500 para avaliar, em memória | PSI e KS com poucas linhas são ruidosos; o mínimo evita alarme falso no início. Reiniciar esvazia a janela (documentado) | 4 |
 | 42 | Lote bloqueado conta no alerta do contrato mas nunca entra na janela | Dado que o contrato barrou não deve contaminar a medição de drift | 4 |
 | 43 | `lote_bloqueado` permanece ativo por 10 lotes (histerese) | Evita o alerta piscar a cada lote bom depois de um bloqueio; um problema a montante costuma durar | 4 |
+| 44 | API FastAPI sem autenticação, para rede privada; Compose publica só em `127.0.0.1` | Autenticação real exige gestão de segredos fora do escopo; a exposição é limitada pela rede | 4 |
+| 45 | Resposta de lote bloqueado sem `examples`; erros internos opacos; 422 do FastAPI sem eco da entrada | Os exemplos do relatório e as mensagens de exceção carregam valores reais (LGPD por construção) | 4 |
+| 46 | Rótulo `endpoint` das métricas é o template da rota (`unmatched` se não existir) | URLs arbitrárias criariam séries sem limite no Prometheus | 4 |
+| 47 | Contadores de lotes e linhas criados em 0 na subida | Série ausente quebra `rate()` e painéis até o primeiro evento | 4 |
+| 48 | Replay e testes enviam lotes de 1.000 linhas; regra de 0,5% de categorias não documentadas mantida | Com 500 linhas, 3 casos (0,6%) bloqueiam dados limpos; a regra é taxa e oscila em lote pequeno. Limitação documentada, limite intacto | 4 |
+| 49 | Replay compara `lote_bloqueado` com o estado anterior, não com conjunto fixo | Lote bloqueado não entra na janela, então drift e queda de AUC anteriores permanecem ativos | 4 |

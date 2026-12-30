@@ -1,4 +1,4 @@
-# Observabilidade (Bloco 4, parte 4a)
+# Observabilidade (Bloco 4, partes 4a e 4b)
 
 Implementação: `src/credito/{observability,metrics,alerts,monitor}.py`. Limiares em `src/credito/config.py`.
 Esta parte não depende de Docker nem da API; a API (4b) e a pilha Prometheus + Grafana (4c) consomem estes módulos.
@@ -69,6 +69,47 @@ alerta do contrato, mas **nunca entra na janela**, mesmo que venha com scores. R
 | conceito, sem rótulos | não | não (invisível sem rótulo) |
 | unidade_errada | **sim** | não |
 | crise | **sim** | **sim** |
+
+## API de scoring (`credito.api`, parte 4b)
+
+Subida: `poetry run uvicorn credito.api:build_app --factory --port 8000`. A versão do modelo é
+`<modelo>-<12 primeiros hex do SHA-256 do .joblib>`, então trocar o arquivo muda a versão exposta.
+
+| Endpoint | Função |
+|---|---|
+| `GET /health` | `{"status","model_version"}` |
+| `GET /metrics` | formato texto do Prometheus |
+| `POST /predict` | `{"rows":[...]}` com 1 a 5.000 linhas; valida o contrato, pontua e alimenta o monitor |
+| `POST /labels` | `{"labels":[{"id","default"}]}`; rótulos chegam depois, indexados por `ID` |
+| `POST /monitor/evaluate` | roda o monitor, publica as métricas e devolve resumo de drift, desempenho e alertas |
+
+Comportamento de `/predict`:
+
+- **BLOCKED** devolve 422 com `request_id`, `contract_status`, `block_reasons` e, por violação, apenas
+  camada, coluna, regra e contagem. Os `examples` do relatório carregam valores reais e **nunca** saem pela API.
+- **PASSED / PASSED_WITH_QUARANTINE** devolve 200 com `predictions` (`id`, `score` com 6 casas e
+  `default_predicted = score >= limiar`; empate conta como inadimplente) e os IDs em quarentena.
+- Corpo acima de 5 MB gera 413; validação do FastAPI (422) devolve só `loc` e `type`, sem eco da entrada;
+  qualquer exceção vira `{"error":"internal_error","request_id"}`, e o log guarda só o tipo da exceção.
+- Todo pedido recebe `X-Request-ID` (aparece nos logs), e o rótulo `endpoint` das métricas é o *template*
+  da rota (`unmatched` para rotas inexistentes), para a cardinalidade não crescer com URLs arbitrárias.
+- Sem autenticação por decisão de escopo: a API é para rede privada e o Compose (4c) publica só em `127.0.0.1`.
+
+### Tamanho do lote e regra de categorias não documentadas
+
+A regra de lote "categorias não documentadas ≤ 0,5%" é uma taxa, e a taxa oscila mais em lotes pequenos.
+No cenário `covariate_forte`, um pedaço de 500 linhas teve 3 linhas com `MARRIAGE` não documentado
+(0,60%) e foi bloqueado, enquanto os mesmos dados em pedaços de 1.000 linhas passam. O limite não foi
+alterado para fazer o teste passar: o replay e os testes enviam 1.000 linhas por pedido, e a sensibilidade
+ao tamanho do lote fica registrada como limitação conhecida da regra.
+
+## Replay de produção (`scripts/replay_production.py`)
+
+Com a API no ar e `data/simulated/*.csv` gerado por `run_drift_simulation.py`, envia cada cenário em
+pedaços de 1.000 linhas (sem `default`), depois os rótulos, e confere os alertas ativos. Termina com
+código 1 se algum divergir. O cenário `bloqueado` (300 linhas com `AGE=5`) roda por último: lote
+bloqueado não entra na janela, então os alertas anteriores permanecem e só `lote_bloqueado` é acrescentado.
+Os alertas da API reproduzem a tabela acima, agora ponta a ponta (HTTP, JSON, contrato, modelo, monitor).
 
 ## Limitações
 
