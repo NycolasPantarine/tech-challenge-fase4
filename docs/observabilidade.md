@@ -134,7 +134,7 @@ atrasaria o alerta. O destino do alerta é o próprio Prometheus (série `ALERTS
 Grafana: datasource e dashboard `credito-monitor` provisionados por arquivo (`observability/grafana`),
 sem configuração manual. A senha do administrador vem de `GRAFANA_ADMIN_PASSWORD` no `.env` (não
 versionado; modelo em `.env.example`); o Compose se recusa a subir sem ela. O dashboard mostra o estado dos
-3 alertas, janela e rótulos, requisições, latência p95, PSI por variável, drift do score, AUC e queda de
+3 alertas, janela e rótulos, requisições, latência média por endpoint, PSI por variável, drift do score, AUC e queda de
 AUC, lotes por resultado do contrato e linhas por destino.
 
 ### Como subir e verificar
