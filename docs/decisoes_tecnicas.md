@@ -40,3 +40,10 @@ Registro das decisões e do motivo de cada uma. Atualizado ao fim de cada bloco.
 | 34 | Expectativas dos cenários declaradas em código antes de rodar; script e testes falham se divergirem | O detector é confrontado com hipóteses, não ajustado até dar certo | 3 |
 | 35 | Classificador de domínio (HistGradientBoosting, 5 dobras) como detector multivariado | Pega mudança conjunta que PSI e KS por coluna não veem (ruído de fundo medido: 0,52) | 3 |
 | 36 | Relatórios Evidently de 3 cenários versionados (~5 MB cada); hooks de pre-commit ignoram `reports/evidently/` e `.gitattributes` os marca `-text` | O enunciado pede relatórios HTML no repositório; o limite de 2 MB do hook e a correção de fim de linha alterariam ou barrariam os arquivos | 3 |
+| 37 | `evidently` movido para o grupo `reports`; dependências principais ficam só com o que roda em produção | O Evidently só gera relatórios; mantê-lo no grupo principal engordaria a imagem Docker da API | 4 |
+| 38 | Logs JSON com `logging` padrão e formatador próprio (sem structlog); `log_event` recusa colunas do dataset, tabelas e vetores | Sem dependência nova; privacidade garantida em código, não por convenção | 4 |
+| 39 | Medidores de drift e desempenho valem NaN sem dado e são limpos quando a janela encolhe | Um 0 seria lido como medição real (AUC de domínio 0); valor antigo pareceria atual | 4 |
+| 40 | Alertas calculados em Python (`alerts.py`); o Prometheus só reage a `credito_alert_active` | Limiar em um único lugar, testado; evita regra do Prometheus divergir do código | 4 |
+| 41 | Janela do monitor de 2.000 linhas, mínimo de 500 para avaliar, em memória | PSI e KS com poucas linhas são ruidosos; o mínimo evita alarme falso no início. Reiniciar esvazia a janela (documentado) | 4 |
+| 42 | Lote bloqueado conta no alerta do contrato mas nunca entra na janela | Dado que o contrato barrou não deve contaminar a medição de drift | 4 |
+| 43 | `lote_bloqueado` permanece ativo por 10 lotes (histerese) | Evita o alerta piscar a cada lote bom depois de um bloqueio; um problema a montante costuma durar | 4 |

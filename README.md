@@ -100,7 +100,15 @@ e `reports/evidently/{covariate_forte,conceito,crise}.html`.
 
 ## 5. Observabilidade e logs (20%)
 
-_Pendente (Bloco 4)._
+Especificação: [`docs/observabilidade.md`](docs/observabilidade.md). **Em andamento (Bloco 4).**
+
+**Pronto (4a):** logs JSON sem dados pessoais (o código recusa campos que sejam colunas do dataset),
+métricas Prometheus, três regras de alerta com fonte única em Python (`drift_alto`, `queda_auc`,
+`lote_bloqueado`) e um monitor de janela deslizante. Validado com dados e modelo reais: cada alerta dispara
+só no cenário em que deve (por exemplo, o concept drift só é visto pelo AUC, e só com rótulos).
+
+**Pendente:** API de scoring (4b), pilha Docker Compose com Prometheus e Grafana (4c) e evidências com
+capturas de tela e painel versionado (4d).
 
 ## 6. Como rodar do zero
 
