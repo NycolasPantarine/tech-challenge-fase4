@@ -134,3 +134,18 @@ TILT_STRENGTH_STRONG = 1.2
 CONCEPT_P_FORGIVE = 0.25
 CONCEPT_P_SHOCK = 0.05
 UNIT_ERROR_DIVISOR = 100
+
+# --- Observabilidade (Bloco 4) --------------------------------------------------------------
+MODEL_VERSION_FALLBACK = "modelo_base"  # usado se o JSON do modelo nao trouxer a versao
+LOGGER_NAME = "credito"
+# Regras de alerta (fonte unica: credito.alerts). Os nomes viram o rotulo `rule` no Prometheus.
+ALERT_DRIFT_HIGH = "drift_alto"
+ALERT_AUC_DROP = "queda_auc"
+ALERT_CONTRACT_BLOCK = "lote_bloqueado"
+ALERT_RULES = [ALERT_DRIFT_HIGH, ALERT_AUC_DROP, ALERT_CONTRACT_BLOCK]
+ALERT_MIN_HIGH_PSI_FEATURES = 2  # variaveis com PSI alto para disparar `drift_alto`
+ALERT_CONTRACT_WINDOW = 10  # `lote_bloqueado` fica ativo se algum dos ultimos N lotes foi bloqueado
+# Janela do monitor: poucas linhas dao PSI/KS ruidosos; o minimo evita alarme falso no inicio.
+MONITOR_WINDOW_ROWS = 2000
+MONITOR_MIN_ROWS = 500
+MONITOR_MIN_LABELED_ROWS = 500
