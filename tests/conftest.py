@@ -74,3 +74,16 @@ def clean_frame_factory():
         return standardize_raw_frame(make_synthetic_raw(n=n, seed=seed))
 
     return make
+
+
+class StubModel:
+    """Modelo falso para testes sem dataset real: score = sigmoide do atraso recente."""
+
+    def predict_proba(self, features: pd.DataFrame) -> np.ndarray:
+        p = 1 / (1 + np.exp(-(features["PAY_1"].to_numpy(dtype=float) - 0.5)))
+        return np.column_stack([1 - p, p])
+
+
+@pytest.fixture
+def stub_model() -> StubModel:
+    return StubModel()
