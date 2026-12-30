@@ -15,13 +15,19 @@ joblib = "^1.6.0"
 xgboost-cpu = "^3.5.0"
 python-calamine = "^0.11.0"
 pandera = "^0.37.1"
-evidently = "^0.7.23"
 scipy = "^1.18.1"
+fastapi = "^0.170.6"
+uvicorn = "^0.58.0"
+prometheus-client = "^0.27.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0"
 ruff = ">=0.6"
 pre-commit = ">=3.8"
+httpx = "^0.29.0"
+
+[tool.poetry.group.reports.dependencies]
+evidently = "^0.7.23"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
