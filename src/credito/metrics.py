@@ -5,6 +5,7 @@ from __future__ import annotations
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 
 from credito import config
+from credito.contract import Status
 from credito.monitor import MonitorResult
 
 _LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
@@ -72,6 +73,11 @@ class Metrics:
         )
         for rule in config.ALERT_RULES:  # a serie existe desde o inicio, valendo 0
             self.alert_active.labels(rule=rule).set(0)
+        # Contadores com rotulo so existem apos o 1o incremento; criar em 0 evita series ausentes.
+        for outcome in ROW_OUTCOMES:
+            self.rows.labels(outcome=outcome).inc(0)
+        for status in Status:
+            self.batches.labels(contract_status=status.value).inc(0)
         self._clear_scalar_gauges()
 
     def _clear_scalar_gauges(self) -> None:

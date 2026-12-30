@@ -149,3 +149,9 @@ ALERT_CONTRACT_WINDOW = 10  # `lote_bloqueado` fica ativo se algum dos ultimos N
 MONITOR_WINDOW_ROWS = 2000
 MONITOR_MIN_ROWS = 500
 MONITOR_MIN_LABELED_ROWS = 500
+
+# --- API de scoring (Bloco 4b) --------------------------------------------------------------
+API_MAX_ROWS = 5000  # linhas por requisicao (/predict e /labels)
+API_MAX_BODY_BYTES = 5_000_000  # recusa corpos maiores ja pelo Content-Length
+ENV_LOG_LEVEL = "CREDITO_LOG_LEVEL"
+ENV_EVAL_INTERVAL = "CREDITO_EVAL_INTERVAL_SECONDS"  # 0 = so avalia sob demanda
