@@ -416,7 +416,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Latência p95 por endpoint",
+      "title": "Latência por endpoint",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -433,9 +433,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(credito_request_latency_seconds_bucket{endpoint!~\"/health|/metrics\"}[5m])))",
-          "legendFormat": "{{endpoint}}",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{endpoint}} (média)",
+          "expr": "sum by (endpoint) (rate(credito_request_latency_seconds_sum{endpoint!~\"/health|/metrics\"}[5m])) / sum by (endpoint) (rate(credito_request_latency_seconds_count{endpoint!~\"/health|/metrics\"}[5m]))"
         }
       ],
       "fieldConfig": {
@@ -458,7 +458,7 @@
           "mode": "multi"
         }
       },
-      "description": "Sem /health e /metrics. Maior bucket do histograma: 60 s."
+      "description": "Latência média por endpoint, sem /health e /metrics. Percentis (p95) ficam de fora de propósito: com tráfego baixo, histogram_quantile sobre rate() oscila e mostrou valores que o histograma contradiz. /monitor/evaluate é um cálculo caro (alguns segundos) feito em thread."
     },
     {
       "id": 9,
@@ -750,7 +750,32 @@
         "defaults": {},
         "overrides": []
       },
-      "options": {}
+      "options": {},
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "alertname": true,
+              "alertstate": true,
+              "instance": true,
+              "job": true,
+              "Value": true,
+              "Value #A": true
+            },
+            "renameByName": {
+              "rule": "Regra",
+              "severity": "Severidade"
+            },
+            "indexByName": {
+              "rule": 0,
+              "severity": 1
+            }
+          }
+        }
+      ]
     }
   ]
 }
