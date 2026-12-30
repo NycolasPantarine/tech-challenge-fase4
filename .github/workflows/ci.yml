@@ -32,3 +32,21 @@ jobs:
 
       - name: Testes
         run: poetry run pytest
+
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar o Compose (senha ficticia, so para interpolar)
+        run: docker compose config -q
+        env:
+          GRAFANA_ADMIN_PASSWORD: apenas-para-validar-a-sintaxe
+
+      - name: Construir a imagem da API
+        run: docker build -t credito-api:ci .
+
+      - name: Conferir que a imagem roda como usuario sem privilegios e importa a API
+        run: |
+          test "$(docker run --rm --entrypoint id credito-api:ci -u)" = "10001"
+          docker run --rm --entrypoint python credito-api:ci -c "import credito.api, xgboost; print('import ok')"
