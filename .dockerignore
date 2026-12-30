@@ -1,0 +1,20 @@
+# Contexto de build minimo: so pyproject, lock e src entram na imagem.
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+__pycache__
+.env
+.env.*
+!.env.example
+data
+models
+reports
+docs
+tests
+scripts
+observability
+material_curso
+FASE 4
+*.zip
