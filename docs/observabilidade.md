@@ -156,6 +156,25 @@ Grafana serviu um dashboard antigo. O `check_stack.py` compara as consultas serv
 
 A CI também constrói a imagem e valida o Compose (job `imagem`), o que não depende dos dados locais.
 
+### Latência do `/monitor/evaluate` e threads de OpenMP
+
+Ao tirar as capturas de evidência o painel mostrou o `/monitor/evaluate` com 20 a 50 s de média (antes: ~4 s).
+O diagnóstico, feito dentro do container (4 vCPUs visíveis), isolou o `domain_classifier_auc`
+(`HistGradientBoostingClassifier`, validação cruzada de 5 dobras, janela de 2000 linhas):
+
+| Threads OpenMP | Thread principal | Thread worker |
+|---|---|---|
+| padrão (4) | 84,0 s | 32,9 s |
+| 1 | 2,8 s | 4,7 s |
+| 2 | 3,3 s | 3,4 s |
+
+Com o padrão, o tempo explode quando há outro trabalho pesado concorrente (a avaliação periódica de 60 s e
+uma chamada manual); com 1 ou 2 threads fica estável. A stack passou a definir `OMP_NUM_THREADS=2` e
+`OPENBLAS_NUM_THREADS=2` na `api` (decisão 58; `tests/test_stack_config.py` exige o limite). Resultado: três
+chamadas seguidas ao endpoint caíram de 37–39 s para 4,5–4,9 s, com os mesmos alertas nos 7 cenários.
+A causa (threads em espera ativa sem núcleo livre) é a explicação coerente com as medições, não foi isolada
+por um experimento próprio. As duas avaliações ainda podem rodar ao mesmo tempo; serializá-las é uma melhoria possível.
+
 ## Limitações
 
 - A janela é memória do processo: reiniciar a API a esvazia, e os contadores do Prometheus recomeçam
