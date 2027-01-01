@@ -170,3 +170,11 @@ def test_check_stack_detects_a_stale_dashboard_in_grafana():
     assert check.diff_dashboards(DASHBOARD, DASHBOARD) == []
     assert check.diff_dashboards(stale, DASHBOARD) == ["Variáveis com PSI alto"]
     assert check.DASHBOARD_FILE.exists()
+
+
+def test_api_limits_openmp_and_blas_threads():
+    """Sem limite, a avaliacao do monitor chegou a 33-84 s (decisao 58)."""
+    env = COMPOSE["services"]["api"]["environment"]
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        assert name in env, f"{name} ausente no servico api"
+        assert 1 <= int(env[name]) <= 2, f"{name} deve ser 1 ou 2, esta {env[name]}"

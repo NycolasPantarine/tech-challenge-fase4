@@ -10,6 +10,10 @@ services:
     environment:
       CREDITO_LOG_LEVEL: INFO
       CREDITO_EVAL_INTERVAL_SECONDS: "60"
+      # Limita as threads de OpenMP/BLAS: com o padrao (todos os nucleos visiveis) o classificador
+      # de dominio chegou a 33-84 s sob concorrencia; com 2 threads fica em ~3-5 s (decisao 58).
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
     volumes:
       - ./models:/app/models:ro
       - ./data/processed:/app/data/processed:ro
